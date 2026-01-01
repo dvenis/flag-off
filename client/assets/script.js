@@ -1,6 +1,8 @@
 const imageContainer = document.getElementById('imageContainer');
 const answerInput = document.getElementById('answerInput');
 const scoreDisplay = document.getElementById('scoreDisplay');
+const dropdownList = document.getElementById('dropdownList');
+const inputContainer = document.querySelector('.input-container');
 
 const GAME_STATE = {
     PRE_GAME: 0,
@@ -19,10 +21,10 @@ let game = {
 
 
 // Function to display an image
-function displayImage(imageUrl) {
+function displayImage(countryCode) {
     imageContainer.innerHTML = '';
     const img = document.createElement('img');
-    img.src = imageUrl;
+    img.src = `assets/flags/svg/${countryCode}.svg`;
     img.alt = 'Flag';
     img.className = 'flag-image';
     imageContainer.appendChild(img);
@@ -30,14 +32,48 @@ function displayImage(imageUrl) {
 
 function handleInputChange() {
     if (game.state !== GAME_STATE.IN_GAME) {
+        hideDropdown();
         return;
     }
     const input = answerInput.value.trim();
     if (input.length === 0) {
+        hideDropdown();
         return;
     }
-    const result = window.fuzzysort.go(input, COUNTRY_FLAGS_NAMES, {limit: 10});
-    console.log(result);
+
+    const results = window.fuzzysort.go(input, COUNTRY_FLAGS_NAMES, {limit: 10});
+    game.search_results = results;
+    if (results.length > 0) {
+        showDropdown();
+        populateDropdown(results);
+    } else {
+        hideDropdown();
+    }
+}
+
+function populateDropdown(results) {
+    dropdownList.innerHTML = '';
+    
+    if (results.length === 0) {
+        hideDropdown();
+        return;
+    }
+    
+    results.forEach((result, index) => {
+        const item = document.createElement('div');
+        item.className = 'dropdown-item';
+        item.textContent = result.target;
+        item.dataset.index = index;
+        dropdownList.appendChild(item);
+    });
+}
+
+function showDropdown() {
+    dropdownList.classList.add('show');
+}
+
+function hideDropdown() {
+    dropdownList.classList.remove('show');
 }
 
 function handleEnter() {
@@ -57,11 +93,20 @@ function handleStartGame() {
 
     game.timer = setTimeout(() => {
         handleEndGame() 
-    }, 30000);    
+    }, 30000);
+    
+    showNextCountry();
 }
 
 function handleSubmit() {
-
+    if (game.search_results.length === 0) {
+        return;
+    }
+    const country = game.search_results[0].target;
+    if (country === COUNTRY_FLAGS_NAMES[game.country_order[game.country_idx]]) {
+        game.country_idx++;
+        showNextCountry();
+    }
 }
 
 function handleEndGame() {
@@ -70,13 +115,50 @@ function handleEndGame() {
     game.state = GAME_STATE.POST_GAME;
 }
 
-answerInput.addEventListener('keypress', (e) => {
+function showNextCountry() {
+    if (game.country_idx >= game.country_order.length) {
+        handleEndGame();
+        return;
+    }
+    displayImage(COUNTRY_FLAGS[game.country_order[game.country_idx]][1]);
+    answerInput.value = '';
+    console.log('Showing country: ', COUNTRY_FLAGS[game.country_order[game.country_idx]][0]);
+}
+
+answerInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
+        if (dropdownList.classList.contains('show') && selectedDropdownIndex >= 0) {
+            const items = dropdownList.querySelectorAll('.dropdown-item');
+            if (items[selectedDropdownIndex]) {
+                items[selectedDropdownIndex].click();
+                e.preventDefault();
+                return;
+            }
+        }
         handleEnter();
+    } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        navigateDropdown(1);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        navigateDropdown(-1);
     }
 });
 
-answerInput.addEventListener('input', handleInputChange);
+let selectedDropdownIndex = -1;
+
+answerInput.addEventListener('input', () => {
+    selectedDropdownIndex = -1;
+    handleInputChange();
+});
+
+// Hide dropdown when clicking outside
+document.addEventListener('click', (e) => {
+    if (!inputContainer.contains(e.target)) {
+        hideDropdown();
+    }
+});
+
 
 // Example: Display a placeholder or load an image
 // displayImage('path/to/flag.png');
