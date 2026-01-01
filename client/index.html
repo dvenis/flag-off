@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="game-container">
-        <h1>🏳️ Flag Off</h1>
+        <h1>Flag Off</h1>
         
         <div class="image-container" id="imageContainer">
             <p class="placeholder-text">Flag image will appear here</p>
@@ -19,7 +19,7 @@
                 type="text" 
                 class="answer-input" 
                 id="answerInput" 
-                placeholder="Enter your answer..."
+                placeholder="Press enter to begin..."
                 autocomplete="off"
             />
             <button class="submit-button" id="submitButton">Submit Answer</button>
@@ -28,44 +28,8 @@
         <div class="score-display" id="scoreDisplay"></div>
     </div>
 
-    <script>
-        const imageContainer = document.getElementById('imageContainer');
-        const answerInput = document.getElementById('answerInput');
-        const submitButton = document.getElementById('submitButton');
-        const scoreDisplay = document.getElementById('scoreDisplay');
-
-        // Function to display an image
-        function displayImage(imageUrl) {
-            imageContainer.innerHTML = '';
-            const img = document.createElement('img');
-            img.src = imageUrl;
-            img.alt = 'Flag';
-            img.className = 'flag-image';
-            imageContainer.appendChild(img);
-        }
-
-        // Function to handle answer submission
-        function handleSubmit() {
-            const answer = answerInput.value.trim();
-            if (answer) {
-                console.log('Answer submitted:', answer);
-                // Add your game logic here
-                answerInput.value = '';
-            }
-        }
-
-        // Event listeners
-        submitButton.addEventListener('click', handleSubmit);
-        
-        answerInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                handleSubmit();
-            }
-        });
-
-        // Example: Display a placeholder or load an image
-        // displayImage('path/to/flag.png');
-    </script>
+    <script src="assets/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fuzzysort@3.1.0/fuzzysort.min.js"></script>
 </body>
 </html>
 
