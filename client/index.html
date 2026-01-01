@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flag Off - Game</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏳️ Flag Off</h1>
+        
+        <div class="image-container" id="imageContainer">
+            <p class="placeholder-text">Flag image will appear here</p>
+        </div>
+        
+        <div class="input-container">
+            <input 
+                type="text" 
+                class="answer-input" 
+                id="answerInput" 
+                placeholder="Enter your answer..."
+                autocomplete="off"
+            />
+            <button class="submit-button" id="submitButton">Submit Answer</button>
+        </div>
+        
+        <div class="score-display" id="scoreDisplay"></div>
+    </div>
+
+    <script>
+        const imageContainer = document.getElementById('imageContainer');
+        const answerInput = document.getElementById('answerInput');
+        const submitButton = document.getElementById('submitButton');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+
+        // Function to display an image
+        function displayImage(imageUrl) {
+            imageContainer.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.alt = 'Flag';
+            img.className = 'flag-image';
+            imageContainer.appendChild(img);
+        }
+
+        // Function to handle answer submission
+        function handleSubmit() {
+            const answer = answerInput.value.trim();
+            if (answer) {
+                console.log('Answer submitted:', answer);
+                // Add your game logic here
+                answerInput.value = '';
+            }
+        }
+
+        // Event listeners
+        submitButton.addEventListener('click', handleSubmit);
+        
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSubmit();
+            }
+        });
+
+        // Example: Display a placeholder or load an image
+        // displayImage('path/to/flag.png');
+    </script>
+</body>
+</html>
+
