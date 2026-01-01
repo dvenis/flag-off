@@ -255,3 +255,7 @@ const COUNTRY_FLAGS = [
 	[ "Zambia", "zm" ],
 	[ "Zimbabwe", "zw" ],
 ]
+
+const COUNTRY_FLAGS_KEYS = COUNTRY_FLAGS.map((country, index) => index);
+const COUNTRY_FLAGS_NAMES = COUNTRY_FLAGS.map((country) => country[0]);
+const COUNTRY_FLAGS_CODES = COUNTRY_FLAGS.map((country) => country[1]);
