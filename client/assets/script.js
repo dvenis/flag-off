@@ -106,6 +106,15 @@ function handleSubmit() {
     if (country === COUNTRY_FLAGS_NAMES[game.country_order[game.country_idx]]) {
         game.country_idx++;
         showNextCountry();
+        answerInput.classList.add('correct');
+        setTimeout(() => {
+            answerInput.classList.remove('correct');
+        }, 500);
+    } else {
+        answerInput.classList.add('incorrect');
+        setTimeout(() => {
+            answerInput.classList.remove('incorrect');
+        }, 500);
     }
 }
 
@@ -122,6 +131,8 @@ function showNextCountry() {
     }
     displayImage(COUNTRY_FLAGS[game.country_order[game.country_idx]][1]);
     answerInput.value = '';
+    game.search_results = [];
+    hideDropdown();
     console.log('Showing country: ', COUNTRY_FLAGS[game.country_order[game.country_idx]][0]);
 }
 
@@ -150,13 +161,6 @@ let selectedDropdownIndex = -1;
 answerInput.addEventListener('input', () => {
     selectedDropdownIndex = -1;
     handleInputChange();
-});
-
-// Hide dropdown when clicking outside
-document.addEventListener('click', (e) => {
-    if (!inputContainer.contains(e.target)) {
-        hideDropdown();
-    }
 });
 
 
