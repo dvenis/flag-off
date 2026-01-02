@@ -10,24 +10,29 @@ const GAME_STATE = {
     IN_GAME: 1,
     POST_GAME: 2,
 }
-const GAME_DURATION_MS = 30000;
+const GAME_DURATION_MS = 3000;
 
 let game = {
     state: GAME_STATE.PRE_GAME,
     country_order: [],
     country_idx: 0,
+    
+    // timers
     timer: null,
     time_start: null,
     time_end: null,
     timer_interval: null,
+
+    // scoring
+    score: 0,
+    high_score: parseInt(localStorage.getItem('high_score') || '0'),
     
     // input
     search_results: [],
 }
 
 
-// Function to display an image
-function displayImage(countryCode) {
+function displayFlagImage(countryCode) {
     imageContainer.innerHTML = '';
     const img = document.createElement('img');
     img.src = `assets/flags/svg/${countryCode}.svg`;
@@ -35,6 +40,27 @@ function displayImage(countryCode) {
     img.className = 'flag-image';
     imageContainer.appendChild(img);
 }
+
+function hideFlagImage() {
+    imageContainer.innerHTML = '';
+    imageContainer.className = 'image-container';
+}
+
+function displayFinalScores() {
+    imageContainer.innerHTML = '';
+    imageContainer.className = 'image-container score-container';
+    
+    const finalScoreDiv = document.createElement('div');
+    finalScoreDiv.className = 'final-score';
+    finalScoreDiv.textContent = `${game.score}`;
+    imageContainer.appendChild(finalScoreDiv);
+    
+    const highScoreDiv = document.createElement('div');
+    highScoreDiv.className = 'high-score';
+    highScoreDiv.textContent = `High Score: ${game.high_score}`;
+    imageContainer.appendChild(highScoreDiv);
+}
+
 
 function handleInputChange() {
     if (game.state !== GAME_STATE.IN_GAME) {
@@ -93,6 +119,7 @@ function handleEnter() {
 function handleStartGame() {
     console.log('Starting game: ', game.state);
     game.state = GAME_STATE.IN_GAME;
+    game.score = 0;
     
     game.country_idx = 0;
     game.country_order = shuffle(COUNTRY_FLAGS_KEYS);
@@ -105,6 +132,9 @@ function handleStartGame() {
     }, GAME_DURATION_MS);
     
     game.timer_interval = setInterval(updateTimer, 100);
+    
+    // Reset image container class
+    imageContainer.className = 'image-container';
     
     showNextCountry();
 }
@@ -133,6 +163,7 @@ function handleSubmit() {
     }
     const country = game.search_results[0].target;
     if (country === COUNTRY_FLAGS_NAMES[game.country_order[game.country_idx]]) {
+        game.score++;
         game.country_idx++;
         showNextCountry();
         answerInput.classList.add('correct');
@@ -153,6 +184,15 @@ function handleEndGame() {
     clearInterval(game.timer_interval);
     game.state = GAME_STATE.POST_GAME;
     timerDisplay.textContent = '--';
+    
+    // Update high score if current score is higher
+    if (game.score > game.high_score) {
+        game.high_score = game.score;
+        localStorage.setItem('high_score', game.high_score.toString());
+    }
+    
+    // Display final scores in image container
+    displayFinalScores();
 }
 
 function showNextCountry() {
@@ -160,7 +200,7 @@ function showNextCountry() {
         handleEndGame();
         return;
     }
-    displayImage(COUNTRY_FLAGS[game.country_order[game.country_idx]][1]);
+    displayFlagImage(COUNTRY_FLAGS[game.country_order[game.country_idx]][1]);
     answerInput.value = '';
     game.search_results = [];
     hideDropdown();
