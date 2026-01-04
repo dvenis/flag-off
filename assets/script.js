@@ -10,7 +10,7 @@ const GAME_STATE = {
     IN_GAME: 1,
     POST_GAME: 2,
 }
-const GAME_DURATION_MS = 3000;
+const GAME_DURATION_MS = 30000;
 
 let game = {
     state: GAME_STATE.PRE_GAME,
@@ -101,6 +101,10 @@ function populateDropdown(results) {
 }
 
 function showDropdown() {
+    // Calculate max height to prevent dropdown from going beyond viewport
+    const rect = inputContainer.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - 8; // 8px for margin-top
+    dropdownList.style.maxHeight = Math.max(0, spaceBelow) + 'px';
     dropdownList.classList.add('show');
 }
 
@@ -113,6 +117,8 @@ function handleEnter() {
         handleStartGame();
     } else if (game.state === GAME_STATE.IN_GAME) {
         handleSubmit();
+    } else if (game.state === GAME_STATE.POST_GAME) {
+        handleStartGame();
     }
 }
 
